@@ -16,10 +16,9 @@
             <ColumnDefinition Width="128" />
             <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
-        <TextBox x:Name="argumentTextBox"
-                 Grid.Column="0"
+        <TextBox Grid.Column="0"
                  VerticalAlignment="Center"
-                 FontFamily="pack://application:,,,/Resources/RobotoMono/#Roboto Mono" />
+                 x:Name="argumentTextBox"/>
         <Button Grid.Column="1"
                 x:Name="addButton"
                 Style="{StaticResource MaterialDesignIconForegroundButton}"

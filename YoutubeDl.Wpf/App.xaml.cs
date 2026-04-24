@@ -1,7 +1,7 @@
-﻿using ReactiveUI.Builder;
+﻿using ReactiveUI;
+using Splat;
+using System.Reflection;
 using System.Windows;
-using YoutubeDl.Wpf.ViewModels;
-using YoutubeDl.Wpf.Views;
 
 namespace YoutubeDl.Wpf;
 
@@ -12,15 +12,6 @@ public partial class App : Application
 {
     public App()
     {
-        RxAppBuilder.CreateReactiveUIBuilder()
-            .WithWpf()
-            .RegisterView<AddArgumentView, AddArgumentViewModel>()
-            .RegisterView<ArgumentChipView, ArgumentChipViewModel>()
-            .RegisterView<GetStartedDialogView, GetStartedDialogViewModel>()
-            .RegisterView<HistoryItemView, HistoryItemViewModel>()
-            .RegisterView<HomeView, HomeViewModel>()
-            .RegisterView<PresetDialogView, PresetDialogViewModel>()
-            .RegisterView<SettingsView, SettingsViewModel>()
-            .BuildApp();
+        Locator.CurrentMutable.RegisterViewsForViewModels(Assembly.GetCallingAssembly());
     }
 }

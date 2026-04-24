@@ -14,8 +14,7 @@
     <Grid Margin="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition x:Name="configureDownloadRowDefinition" Height="Auto" MinHeight="80" />
-            <RowDefinition Height="Auto" />
+            <RowDefinition Height="1.5*" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
@@ -30,22 +29,22 @@
         </TextBlock>
 
         <ScrollViewer Grid.Row="1"
-                      MaxHeight="{Binding ElementName=configureDownloadRowDefinition, Path=MaxHeight, Mode=OneWay}"
                       materialDesign:ScrollViewerAssist.IsAutoHideEnabled="True"
+                      HorizontalScrollBarVisibility="Auto"
                       VerticalScrollBarVisibility="Auto">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="40" />
                     <RowDefinition Height="40" />
                     <RowDefinition Height="40" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="40" />
+                    <RowDefinition Height="80" />
                     <RowDefinition Height="40" MaxHeight="40" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="690" />
                 </Grid.ColumnDefinitions>
 
                 <TextBlock Grid.Row="0"
@@ -55,35 +54,25 @@
                            Style="{StaticResource MaterialDesignSubtitle1TextBlock}">
                     Video link
                 </TextBlock>
-                <Grid Grid.Row="0" Grid.Column="1">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-
+                <StackPanel Orientation="Horizontal" Grid.Row="0" Grid.Column="1">
                     <TextBox x:Name="linkTextBox"
-                             Grid.Column="0"
                              Margin="4"
+                             Width="384"
                              VerticalAlignment="Center"
                              materialDesign:HintAssist.Hint="e.g. https://www.youtube.com/watch?v=b2390GAm4d0"/>
                     <Button x:Name="downloadButton"
-                            Grid.Column="1"
                             Margin="4"
                             Style="{StaticResource MaterialDesignOutlinedButton}"/>
                     <Button x:Name="listFormatsButton"
-                            Grid.Column="2"
                             Margin="4"
                             Style="{StaticResource MaterialDesignOutlinedSecondaryButton}"
                             Content="_List formats"/>
                     <Button x:Name="abortButton"
-                            Grid.Column="3"
                             Margin="4"
                             Style="{StaticResource MaterialDesignFlatButton}"
                             Foreground="Red"
                             Content="_Abort"/>
-                </Grid>
+                </StackPanel>
 
                 <TextBlock Grid.Row="1"
                            Grid.Column="0"
@@ -95,7 +84,7 @@
                 <StackPanel Orientation="Horizontal" Grid.Row="1" Grid.Column="1">
                     <TextBlock VerticalAlignment="Center" Margin="4 4 8 4">Preset</TextBlock>
                     <ComboBox x:Name="presetComboBox"
-                              DisplayMemberPath="Name"
+                              DisplayMemberPath="DisplayName"
                               StaysOpenOnEdit="True"
                               Margin="4"
                               VerticalAlignment="Center">
@@ -139,88 +128,38 @@
                     </Button>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Grid.Row="2" Grid.Column="1">
-                    <TextBlock VerticalAlignment="Center" Margin="4">Subtitles</TextBlock>
+                    <TextBlock VerticalAlignment="Center" Margin="4 4 8 4">Subtitles</TextBlock>
                     <CheckBox x:Name="subtitlesDefaultCheckBox"
-                              Margin="8 4 4 4"
-                              Style="{StaticResource MaterialDesignFilterChipPrimaryOutlineCheckBox}"
+                              Style="{StaticResource MaterialDesignFilterChipOutlineCheckBox}"
                               Content="Default" />
+                    <CheckBox x:Name="subtitlesAllLanguagesCheckBox"
+                              Style="{StaticResource MaterialDesignFilterChipPrimaryOutlineCheckBox}"
+                              Content="All languages" />
                     <CheckBox x:Name="subtitlesAutoGeneratedCheckBox"
-                              Margin="4 4 8 4"
                               Style="{StaticResource MaterialDesignFilterChipSecondaryOutlineCheckBox}"
                               Content="Auto-generated" />
-                    <ComboBox x:Name="subLangsComboBox"
-                              Margin="4"
-                              Width="96"
-                              IsEditable="True"
-                              IsReadOnly="False"
-                              StaysOpenOnEdit="True"
-                              materialDesign:HintAssist.Hint="Languages"
-                              materialDesign:HintAssist.IsFloating="True">
-                        <ComboBox.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <VirtualizingStackPanel />
-                            </ItemsPanelTemplate>
-                        </ComboBox.ItemsPanel>
-                    </ComboBox>
                 </StackPanel>
 
-                <WrapPanel Grid.Row="3" Grid.Column="1">
-                    <StackPanel Orientation="Horizontal" Height="40" Margin="0 0 4 0">
-                        <ToggleButton x:Name="metadataToggle" Margin="4" />
-                        <TextBlock VerticalAlignment="Center" Margin="4">
-                            Add metadata
-                        </TextBlock>
-                    </StackPanel>
+                <StackPanel Orientation="Horizontal" Grid.Row="3" Grid.Column="1">
+                    <ToggleButton x:Name="metadataToggle" Margin="4"/>
+                    <TextBlock VerticalAlignment="Center" Margin="4">Add metadata</TextBlock>
 
-                    <StackPanel Orientation="Horizontal" Height="40" Margin="0 0 4 0">
-                        <ToggleButton x:Name="thumbnailToggle" Margin="4"/>
-                        <TextBlock VerticalAlignment="Center" Margin="4">
-                            Download thumbnail
-                        </TextBlock>
-                    </StackPanel>
+                    <ToggleButton x:Name="thumbnailToggle" Margin="8 4 4 4"/>
+                    <TextBlock VerticalAlignment="Center" Margin="4">Download thumbnail</TextBlock>
 
-                    <StackPanel Orientation="Horizontal" Height="40" Margin="0 0 4 0">
-                        <ToggleButton x:Name="playlistToggle" Margin="4"/>
-                        <TextBlock VerticalAlignment="Center" Margin="4">
-                            Download playlist
-                        </TextBlock>
-                        <TextBox x:Name="playlistItemsTextBox"
-                                 Margin="4"
-                                 Width="96"
-                                 VerticalAlignment="Center"
-                                 materialDesign:HintAssist.Hint="Items (optional)"
-                                 materialDesign:HintAssist.IsFloating="True" />
-                    </StackPanel>
-
-                    <StackPanel x:Name="cookiesBrowserStackPanel"
-                                Orientation="Horizontal"
-                                Height="40"
-                                Margin="0 0 4 0">
-                        <ToggleButton x:Name="cookiesBrowserToggle" Margin="4" />
-                        <TextBlock VerticalAlignment="Center" Margin="4">
-                            Cookies (browser)
-                        </TextBlock>
-                        <ComboBox x:Name="cookiesBrowserComboBox"
-                                  Margin="4"
-                                  Width="96"
-                                  IsEditable="True"
-                                  IsReadOnly="False"
-                                  StaysOpenOnEdit="True">
-                            <ComboBox.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <VirtualizingStackPanel />
-                                </ItemsPanelTemplate>
-                            </ComboBox.ItemsPanel>
-                        </ComboBox>
-                    </StackPanel>
-                </WrapPanel>
+                    <ToggleButton x:Name="playlistToggle" Margin="8 4 4 4"/>
+                    <TextBlock VerticalAlignment="Center" Margin="4">Download playlist</TextBlock>
+                    <TextBox x:Name="playlistItemsTextBox"
+                             Margin="4"
+                             Width="96"
+                             VerticalAlignment="Center"
+                             materialDesign:HintAssist.Hint="Items (optional)"/>
+                </StackPanel>
 
                 <Grid Grid.Row="4" Grid.Column="1">
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
                     <Grid.ColumnDefinitions>
@@ -231,25 +170,26 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <ToggleButton x:Name="cookiesFileToggle"
+                    <ToggleButton x:Name="outputTemplateToggle"
                                   Grid.Row="0"
                                   Grid.Column="0"
-                                  Margin="4" />
+                                  Margin="4"/>
 
                     <TextBlock Grid.Row="0"
                                Grid.Column="1"
                                Margin="4"
                                VerticalAlignment="Center">
-                        Cookies (file)
+                        Custom output template
                     </TextBlock>
 
-                    <ComboBox x:Name="cookiesFileComboBox"
+                    <ComboBox x:Name="outputTemplateComboBox"
                               Grid.Row="0"
                               Grid.Column="2"
                               Margin="4"
                               IsEditable="True"
                               IsReadOnly="False"
-                              StaysOpenOnEdit="True">
+                              StaysOpenOnEdit="True"
+                              VerticalAlignment="Center">
                         <ComboBox.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <VirtualizingStackPanel />
@@ -257,21 +197,12 @@
                         </ComboBox.ItemsPanel>
                     </ComboBox>
 
-                    <Button x:Name="cookiesFileBrowseButton"
+                    <Button x:Name="resetOutputTemplateButton"
                             Grid.Row="0"
                             Grid.Column="3"
                             Margin="4"
-                            Style="{StaticResource MaterialDesignFlatButton}">
-                        Browse
-                    </Button>
-
-                    <Button x:Name="cookiesFileShowInFolderButton"
-                            Grid.Row="0"
-                            Grid.Column="4"
-                            Margin="4"
-                            Style="{StaticResource MaterialDesignFlatButton}">
-                        Show in folder
-                    </Button>
+                            Style="{StaticResource MaterialDesignFlatButton}"
+                            Content="Reset"/>
 
                     <ToggleButton x:Name="pathToggle"
                                   Grid.Row="1"
@@ -281,9 +212,7 @@
                     <TextBlock Grid.Row="1"
                                Grid.Column="1"
                                Margin="4"
-                               VerticalAlignment="Center">
-                        Download path
-                    </TextBlock>
+                               VerticalAlignment="Center">Custom download path</TextBlock>
 
                     <ComboBox x:Name="pathComboBox"
                               Grid.Row="1"
@@ -291,7 +220,8 @@
                               Margin="4"
                               IsEditable="True"
                               IsReadOnly="False"
-                              StaysOpenOnEdit="True">
+                              StaysOpenOnEdit="True"
+                              VerticalAlignment="Center">
                         <ComboBox.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <VirtualizingStackPanel />
@@ -303,53 +233,15 @@
                             Grid.Row="1"
                             Grid.Column="3"
                             Margin="4"
-                            Style="{StaticResource MaterialDesignFlatButton}">
-                        Browse
-                    </Button>
+                            Style="{StaticResource MaterialDesignFlatButton}"
+                            Content="Browse"/>
 
                     <Button x:Name="openFolderButton"
                             Grid.Row="1"
                             Grid.Column="4"
                             Margin="4"
-                            Style="{StaticResource MaterialDesignFlatButton}">
-                        Open folder
-                    </Button>
-
-                    <ToggleButton x:Name="outputTemplateToggle"
-                                  Grid.Row="2"
-                                  Grid.Column="0"
-                                  Margin="4"/>
-
-                    <TextBlock Grid.Row="2"
-                               Grid.Column="1"
-                               Margin="4"
-                               VerticalAlignment="Center">
-                        Output template
-                    </TextBlock>
-
-                    <ComboBox x:Name="outputTemplateComboBox"
-                              Grid.Row="2"
-                              Grid.Column="2"
-                              Margin="4"
-                              IsEditable="True"
-                              IsReadOnly="False"
-                              StaysOpenOnEdit="True"
-                              VerticalAlignment="Center"
-                              FontFamily="pack://application:,,,/Resources/RobotoMono/#Roboto Mono">
-                        <ComboBox.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <VirtualizingStackPanel />
-                            </ItemsPanelTemplate>
-                        </ComboBox.ItemsPanel>
-                    </ComboBox>
-
-                    <Button x:Name="resetOutputTemplateButton"
-                            Grid.Row="2"
-                            Grid.Column="3"
-                            Margin="4"
-                            Style="{StaticResource MaterialDesignFlatButton}">
-                        Reset
-                    </Button>
+                            Style="{StaticResource MaterialDesignFlatButton}"
+                            Content="Open Folder"/>
                 </Grid>
 
                 <TextBlock Grid.Row="5"
@@ -372,50 +264,21 @@
             </Grid>
         </ScrollViewer>
 
-        <GridSplitter Grid.Row="2"
-                      Height="5"
-                      HorizontalAlignment="Stretch" />
+        <TextBlock Grid.Row="2"
+                   Margin="8 20 8 8"
+                   Style="{StaticResource MaterialDesignHeadline5TextBlock}">
+            Logs
+        </TextBlock>
 
-        <Grid Grid.Row="3">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-
-            <TextBlock Grid.Column="0"
-                       Margin="8"
-                       Style="{StaticResource MaterialDesignHeadline5TextBlock}">
-                Logs
-            </TextBlock>
-
-            <Button x:Name="copyLogsButton"
-                    Grid.Column="1"
-                    Margin="4 4 4 0"
-                    Width="40" Height="40"
-                    Style="{StaticResource MaterialDesignIconForegroundButton}"
-                    ToolTip="Copy logs">
-                <materialDesign:PackIcon Kind="ContentCopy" />
-            </Button>
-
-            <Button x:Name="clearLogsButton"
-                    Grid.Column="2"
-                    Margin="4 4 8 0"
-                    Width="40" Height="40"
-                    Style="{StaticResource MaterialDesignIconForegroundButton}"
-                    ToolTip="Clear logs">
-                <materialDesign:PackIcon Kind="DeleteOutline" />
-            </Button>
-        </Grid>
-
-        <TextBox x:Name="logsTextBox"
-                 Grid.Row="4"
-                 Margin="8 4 8 8"
+        <TextBox x:Name="resultTextBox"
+                 Grid.Row="3"
+                 Margin="8"
                  Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                 TextWrapping="NoWrap"
                  IsReadOnly="True"
-                 AcceptsReturn="True"
                  VerticalScrollBarVisibility="Auto"
                  HorizontalScrollBarVisibility="Auto"
+                 materialDesign:HintAssist.Hint="Output from backend"
                  FontFamily="pack://application:,,,/Resources/RobotoMono/#Roboto Mono"/>
     </Grid>
 </reactiveui:ReactiveUserControl>

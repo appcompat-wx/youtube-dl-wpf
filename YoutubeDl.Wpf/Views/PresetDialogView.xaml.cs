@@ -1,5 +1,5 @@
 ﻿using ReactiveUI;
-using System.Reactive.Disposables.Fluent;
+using System.Reactive.Disposables;
 
 namespace YoutubeDl.Wpf.Views;
 
@@ -50,7 +50,7 @@ public partial class PresetDialogView
                 .DisposeWith(disposables);
 
             this.BindCommand(ViewModel,
-                viewModel => viewModel.CloseDialogCommand,
+                viewModel => viewModel.DiscardCommand,
                 view => view.discardButton)
                 .DisposeWith(disposables);
         });

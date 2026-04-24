@@ -1,18 +1,19 @@
 ﻿using ReactiveUI;
-using ReactiveUI.SourceGenerators;
+using ReactiveUI.Fody.Helpers;
+using ReactiveUI.Validation.Helpers;
 using System;
 using System.Reactive;
 using YoutubeDl.Wpf.Models;
 
 namespace YoutubeDl.Wpf.ViewModels;
 
-public partial class ArgumentChipViewModel(BackendArgument argument, bool isRemovable, Action<ArgumentChipViewModel> action) : ReactiveObject
+public class ArgumentChipViewModel(BackendArgument argument, bool isRemovable, Action<ArgumentChipViewModel> action) : ReactiveValidationObject
 {
     [Reactive]
-    private BackendArgument _argument = argument;
+    public BackendArgument Argument { get; set; } = argument;
 
     [Reactive]
-    private bool _isRemovable = isRemovable;
+    public bool IsRemovable { get; set; } = isRemovable;
 
     public ReactiveCommand<ArgumentChipViewModel, Unit> RemoveArgumentCommand { get; } = ReactiveCommand.Create(action);
 }

@@ -1,7 +1,6 @@
 ﻿using ReactiveUI;
-using ReactiveUI.SourceGenerators;
+using ReactiveUI.Fody.Helpers;
 using Splat;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -10,34 +9,22 @@ using System.Windows.Shell;
 
 namespace YoutubeDl.Wpf.Models;
 
-public partial class BackendService : ReactiveObject, IEnableLogger
+public class BackendService(ObservableSettings settings) : ReactiveObject, IEnableLogger
 {
-    private readonly ObservableSettings _settings;
-    private readonly IObservable<bool> _canUpdateBackend;
-
     public List<BackendInstance> Instances { get; } = [];
 
     [Reactive]
-    private bool _canUpdate = true;
+    public bool CanUpdate { get; set; } = true;
 
     [Reactive]
-    private double _globalDownloadProgressPercentage; // 0.99 is 99%.
+    public double GlobalDownloadProgressPercentage { get; set; } // 0.99 is 99%.
 
     [Reactive]
-    private TaskbarItemProgressState _progressState;
-
-    public BackendService(ObservableSettings settings)
-    {
-        _settings = settings;
-        _canUpdateBackend = this.WhenAnyValue(
-            x => x.CanUpdate,
-            x => x._settings.IsDlBinaryValid,
-            (canUpdate, isDlBinaryValid) => canUpdate && isDlBinaryValid);
-    }
+    public TaskbarItemProgressState ProgressState { get; set; }
 
     public BackendInstance CreateInstance()
     {
-        var instance = new BackendInstance(_settings, this);
+        var instance = new BackendInstance(settings, this);
         Instances.Add(instance);
         return instance;
     }
@@ -62,7 +49,6 @@ public partial class BackendService : ReactiveObject, IEnableLogger
         }
     }
 
-    [ReactiveCommand(CanExecute = nameof(_canUpdateBackend))]
     public Task UpdateBackendAsync(CancellationToken cancellationToken = default)
     {
         var tasks = Instances.Select(x => x.UpdateAsync(cancellationToken));
