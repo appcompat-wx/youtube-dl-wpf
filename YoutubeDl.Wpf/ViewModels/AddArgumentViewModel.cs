@@ -1,14 +1,15 @@
 ﻿using ReactiveUI;
-using ReactiveUI.SourceGenerators;
+using ReactiveUI.Fody.Helpers;
+using ReactiveUI.Validation.Helpers;
 using System;
 using System.Reactive;
 
 namespace YoutubeDl.Wpf.ViewModels;
 
-public partial class AddArgumentViewModel : ReactiveObject
+public class AddArgumentViewModel : ReactiveValidationObject
 {
     [Reactive]
-    private string _argument = "";
+    public string Argument { get; set; } = "";
 
     public ReactiveCommand<string, Unit> AddArgumentCommand { get; }
 

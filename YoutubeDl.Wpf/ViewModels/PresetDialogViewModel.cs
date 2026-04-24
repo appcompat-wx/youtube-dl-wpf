@@ -1,5 +1,6 @@
 ﻿using ReactiveUI;
-using ReactiveUI.SourceGenerators;
+using ReactiveUI.Fody.Helpers;
+using ReactiveUI.Validation.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -10,56 +11,59 @@ using YoutubeDl.Wpf.Models;
 
 namespace YoutubeDl.Wpf.ViewModels;
 
-public partial class PresetDialogViewModel : ReactiveObject
+public class PresetDialogViewModel : ReactiveValidationObject
 {
     private readonly List<BackendArgument> _backendArguments = [];
-    private readonly Action<ReactiveObject> _openDialog;
-    private readonly Action _closeDialog;
-    private readonly IObservable<bool> _canSave;
+    private readonly Action<bool> _controlDialogAction;
     private Preset? _preset;
     private Action<Preset>? _saveAction;
 
     [Reactive]
-    private string _name = "";
+    public string Name { get; set; } = "";
 
     [Reactive]
-    private string _formatArg = "";
+    public string FormatArg { get; set; } = "";
 
     [Reactive]
-    private string _containerArg = "";
+    public string ContainerArg { get; set; } = "";
 
     [Reactive]
-    private bool _isYtdlSupported = true;
+    public bool IsYtdlSupported { get; set; } = true;
 
     [Reactive]
-    private bool _isYtdlpSupported = true;
+    public bool IsYtdlpSupported { get; set; } = true;
 
-    public ObservableCollection<ReactiveObject> ArgumentChips { get; }
+    public ObservableCollection<object> ArgumentChips { get; set; } = [];
 
-    public PresetDialogViewModel(Action<ReactiveObject> openDialog, Action closeDialog, ReactiveCommand<Unit, Unit> closeDialogCommand)
+    public ReactiveCommand<Unit, Unit> SaveCommand { get; }
+
+    public ReactiveCommand<Unit, Unit> DiscardCommand { get; }
+
+    public PresetDialogViewModel(Action<bool> controlDialogAction)
     {
-        _openDialog = openDialog;
-        _closeDialog = closeDialog;
-        CloseDialogCommand = closeDialogCommand;
+        _controlDialogAction = controlDialogAction;
 
         ArgumentChips =
         [
             new AddArgumentViewModel(AddArgument),
         ];
 
-        _canSave = this.WhenAnyValue(
+        var canSave = this.WhenAnyValue(
             x => x.Name,
             x => x.IsYtdlSupported,
             x => x.IsYtdlpSupported,
             (name, ytdl, ytdlp) => !string.IsNullOrEmpty(name) && (ytdl || ytdlp));
+
+        SaveCommand = ReactiveCommand.Create(Save, canSave);
+        DiscardCommand = ReactiveCommand.Create(CloseDialog);
 
         this.WhenAnyValue(
             x => x.FormatArg,
             x => x.ContainerArg,
             x => x.IsYtdlSupported,
             x => x.IsYtdlpSupported)
-            .Throttle(TimeSpan.FromMilliseconds(250))
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Throttle(TimeSpan.FromSeconds(0.25))
+            .ObserveOn(RxApp.MainThreadScheduler)
             .Subscribe(((string formatArg, string containerArg, bool isYtdlSupported, bool isYtdlpSupported) x) => UpdatePreset(x.formatArg, x.containerArg, x.isYtdlSupported, x.isYtdlpSupported));
     }
 
@@ -68,12 +72,13 @@ public partial class PresetDialogViewModel : ReactiveObject
         _preset = preset;
         _saveAction = saveAction;
         LoadPreset(preset);
-        _openDialog(this);
+        OpenDialog();
     }
 
-    public ReactiveCommand<Unit, Unit> CloseDialogCommand { get; }
+    private void OpenDialog() => _controlDialogAction(true);
 
-    [ReactiveCommand(CanExecute = nameof(_canSave))]
+    private void CloseDialog() => _controlDialogAction(false);
+
     private void Save()
     {
         if (_saveAction is null)
@@ -81,7 +86,7 @@ public partial class PresetDialogViewModel : ReactiveObject
             throw new InvalidOperationException("Missing save action for preset.");
         }
 
-        _closeDialog();
+        CloseDialog();
         _saveAction(ToPreset());
     }
 
@@ -136,10 +141,10 @@ public partial class PresetDialogViewModel : ReactiveObject
         return _preset with
         {
             Name = Name,
-            FormatArg = FormatArg,
-            ContainerArg = ContainerArg,
+            FormatArg = string.IsNullOrEmpty(FormatArg) ? null : FormatArg,
+            ContainerArg = string.IsNullOrEmpty(ContainerArg) ? null : ContainerArg,
             SupportedBackends = supportedBackends,
-            ExtraArgs = [.. _backendArguments.Select(x => x.Argument)],
+            ExtraArgs = _backendArguments.Select(x => x.Argument).ToArray(),
         };
     }
 
@@ -162,8 +167,8 @@ public partial class PresetDialogViewModel : ReactiveObject
 
         _preset = _preset with
         {
-            FormatArg = formatArg,
-            ContainerArg = containerArg,
+            FormatArg = string.IsNullOrEmpty(formatArg) ? null : formatArg,
+            ContainerArg = string.IsNullOrEmpty(containerArg) ? null : containerArg,
             SupportedBackends = supportedBackends,
         };
 

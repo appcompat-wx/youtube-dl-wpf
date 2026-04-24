@@ -1,6 +1,6 @@
 ﻿using MaterialDesignThemes.Wpf;
 using ReactiveUI;
-using ReactiveUI.SourceGenerators;
+using ReactiveUI.Fody.Helpers;
 using Serilog;
 using Splat;
 using Splat.Serilog;
@@ -10,87 +10,78 @@ using System.Threading;
 using System.Threading.Tasks;
 using YoutubeDl.Wpf.Models;
 
-namespace YoutubeDl.Wpf.ViewModels;
-
-public partial class MainWindowViewModel : ReactiveObject
+namespace YoutubeDl.Wpf.ViewModels
 {
-    private readonly Settings _settings;
-
-    public SnackbarMessageQueue SnackbarMessageQueue { get; } = new() { DiscardDuplicates = true, };
-
-    public ObservableSettings SharedSettings { get; }
-    public BackendService BackendService { get; }
-    public ReactiveObject[] Tabs { get; }
-
-    [Reactive]
-    private ReactiveObject? _dialogVM;
-
-    [Reactive]
-    private bool _isDialogOpen;
-
-    public MainWindowViewModel()
+    public class MainWindowViewModel : ReactiveObject
     {
-        try
+        private readonly ISnackbarMessageQueue _snackbarMessageQueue;
+        private readonly Settings _settings;
+
+        public ObservableSettings SharedSettings { get; }
+        public BackendService BackendService { get; }
+        public PresetDialogViewModel PresetDialogVM { get; }
+        public object[] Tabs { get; }
+
+        [Reactive]
+        public bool IsDialogOpen { get; set; }
+
+        public ReactiveCommand<CancelEventArgs?, bool> SaveSettingsAsyncCommand { get; }
+
+        public MainWindowViewModel(ISnackbarMessageQueue snackbarMessageQueue)
         {
-            _settings = Settings.LoadAsync().GetAwaiter().GetResult();
-        }
-        catch (Exception ex)
-        {
-            this.Log().Error(ex, "Failed to load settings, using defaults.");
-            SnackbarMessageQueue.Enqueue($"Failed to load settings, using defaults: {ex.Message}");
-            _settings = new();
-        }
+            _snackbarMessageQueue = snackbarMessageQueue;
 
-        // Configure logging.
-        var queuedTextBoxsink = new QueuedTextBoxSink(_settings);
-        var loggerConfiguration = new LoggerConfiguration()
-            .WriteTo.Sink(queuedTextBoxsink);
-        if (_settings.LogToFiles)
-        {
-            loggerConfiguration = loggerConfiguration.WriteTo.File(".log", rollingInterval: RollingInterval.Day);
-        }
-        var logger = loggerConfiguration.CreateLogger();
-        Locator.CurrentMutable.UseSerilogFullLogger(logger);
+            try
+            {
+                _settings = Settings.LoadAsync().GetAwaiter().GetResult();
+            }
+            catch (Exception ex)
+            {
+                snackbarMessageQueue.Enqueue(ex.Message);
+                _settings = new();
+            }
 
-        SharedSettings = new(_settings);
-        BackendService = new(SharedSettings);
-        DateTime today = DateTime.Today;
-        Tabs =
-        [
-            new HomeViewModel(SharedSettings, BackendService, queuedTextBoxsink, SnackbarMessageQueue, OpenDialog, CloseDialog, CloseDialogCommand, today),
-            new SettingsViewModel(SharedSettings, BackendService, SnackbarMessageQueue, today),
-        ];
-    }
+            // Configure logging.
+            var queuedTextBoxsink = new QueuedTextBoxSink(_settings);
+            var logger = new LoggerConfiguration()
+                .WriteTo.Sink(queuedTextBoxsink)
+                .CreateLogger();
+            Locator.CurrentMutable.UseSerilogFullLogger(logger);
 
-    private void OpenDialog(ReactiveObject vm)
-    {
-        DialogVM = vm;
-        IsDialogOpen = true;
-    }
+            SharedSettings = new(_settings);
+            BackendService = new(SharedSettings);
+            PresetDialogVM = new(ControlDialog);
+            Tabs =
+            [
+                new HomeViewModel(SharedSettings, BackendService, queuedTextBoxsink, PresetDialogVM, snackbarMessageQueue),
+                new SettingsViewModel(SharedSettings, BackendService, snackbarMessageQueue),
+            ];
 
-    [ReactiveCommand]
-    private void CloseDialog() => IsDialogOpen = false; // Setting DialogVM to null here causes flicker.
-
-    [ReactiveCommand]
-    private async Task<bool> SaveSettingsAsync(CancelEventArgs? cancelEventArgs = null, CancellationToken cancellationToken = default)
-    {
-        SharedSettings.UpdateAppSettings();
-
-        try
-        {
-            await _settings.SaveAsync(cancellationToken);
-        }
-        catch (Exception ex)
-        {
-            this.Log().Error(ex, "Failed to save settings.");
-            SnackbarMessageQueue.Enqueue($"Failed to save settings: {ex.Message}");
-
-            // Cancel window closing
-            cancelEventArgs?.Cancel = true;
-
-            return false;
+            SaveSettingsAsyncCommand = ReactiveCommand.CreateFromTask<CancelEventArgs?, bool>(SaveSettingsAsync);
         }
 
-        return true;
+        private void ControlDialog(bool open) => IsDialogOpen = open;
+
+        private async Task<bool> SaveSettingsAsync(CancelEventArgs? cancelEventArgs = null, CancellationToken cancellationToken = default)
+        {
+            SharedSettings.UpdateAppSettings();
+
+            try
+            {
+                await _settings.SaveAsync(cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                _snackbarMessageQueue.Enqueue(ex.Message);
+
+                // Cancel window closing
+                if (cancelEventArgs is not null)
+                    cancelEventArgs.Cancel = true;
+
+                return false;
+            }
+
+            return true;
+        }
     }
 }

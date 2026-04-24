@@ -10,8 +10,9 @@
     xmlns:viewmodels="clr-namespace:YoutubeDl.Wpf.ViewModels"
     mc:Ignorable="d"
     d:DataContext="{d:DesignInstance Type=viewmodels:SettingsViewModel}"
-    d:DesignHeight="960" d:DesignWidth="1024">
+    d:DesignHeight="720" d:DesignWidth="848">
     <ScrollViewer materialDesign:ScrollViewerAssist.IsAutoHideEnabled="True"
+                  HorizontalScrollBarVisibility="Auto"
                   VerticalScrollBarVisibility="Auto">
         <Grid Margin="16">
             <Grid.RowDefinitions>
@@ -24,13 +25,11 @@
                 <RowDefinition Height="40" />
                 <RowDefinition Height="40" MaxHeight="40" />
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="40" MaxHeight="40" />
-                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="40" />
                 <RowDefinition Height="40" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="40" />
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="40"/>
                 <RowDefinition Height="40"/>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -38,7 +37,7 @@
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="500" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
@@ -147,25 +146,13 @@
                      Margin="4"
                      VerticalAlignment="Center"
                      materialDesign:HintAssist.Hint="Required. Path to youtube-dl.exe or yt-dlp.exe"/>
-            <StackPanel Grid.Row="6" Grid.Column="2" Orientation="Horizontal">
-                <Button x:Name="dlPathBrowseButton"
-                        Margin="4"
-                        Style="{StaticResource MaterialDesignFlatButton}">
-                    Browse
-                </Button>
-                <Button x:Name="dlPathShowInFolderButton"
-                        Margin="4"
-                        Style="{StaticResource MaterialDesignFlatButton}">
-                    Show in folder
-                </Button>
-                <TextBlock x:Name="dlPathHintTextBlock"
-                           Margin="4"
-                           VerticalAlignment="Center"
-                           Style="{StaticResource MaterialDesignCaptionTextBlock}"
-                           Foreground="{DynamicResource MaterialDesign.Brush.ValidationError}">
-                    ⚠️ Invalid path
-                </TextBlock>
-            </StackPanel>
+            <Button x:Name="dlPathBrowseButton"
+                    Grid.Row="6"
+                    Grid.Column="2"
+                    Margin="4"
+                    Style="{StaticResource MaterialDesignFlatButton}">
+                Browse
+            </Button>
 
             <TextBlock Grid.Row="7"
                        Grid.Column="0"
@@ -177,7 +164,6 @@
             <ItemsControl Grid.Row="7"
                           Grid.RowSpan="2"
                           Grid.Column="1"
-                          Grid.ColumnSpan="2"
                           x:Name="argumentsItemsControl">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -191,34 +177,25 @@
                        Style="{StaticResource MaterialDesignBody2TextBlock}"
                        VerticalAlignment="Center"
                        Margin="8">
-                Updates
+                Update backend on startup
             </TextBlock>
-            <WrapPanel Grid.Row="9" Grid.RowSpan="2" Grid.Column="1" Grid.ColumnSpan="2">
+            <StackPanel Grid.Row="9" Grid.Column="1" Orientation="Horizontal">
                 <ToggleButton x:Name="autoUpdateDlToggle"
                               Margin="4"
                               HorizontalAlignment="Left"
                               VerticalAlignment="Center"/>
-                <TextBlock Margin="4"
-                           VerticalAlignment="Center"
-                           Style="{StaticResource MaterialDesignBody2TextBlock}">
-                    Update on app startup
-                </TextBlock>
-
                 <Button x:Name="updateBackendButton"
                         Margin="4"
                         Style="{StaticResource MaterialDesignFlatButton}">
                     Update now
                 </Button>
+                <TextBlock x:Name="lastUpdateCheckTextBlock"
+                           Margin="4"
+                           VerticalAlignment="Center"
+                           Style="{StaticResource MaterialDesignBody2TextBlock}" />
+            </StackPanel>
 
-                <StackPanel Orientation="Horizontal" Height="40">
-                    <TextBlock x:Name="lastUpdateCheckTextBlock"
-                               Margin="4"
-                               VerticalAlignment="Center"
-                               Style="{StaticResource MaterialDesignBody2TextBlock}" />
-                </StackPanel>
-            </WrapPanel>
-
-            <TextBlock Grid.Row="11"
+            <TextBlock Grid.Row="10"
                        Grid.Column="0"
                        Margin="8"
                        VerticalAlignment="Center"
@@ -226,39 +203,27 @@
                 FFmpeg path
             </TextBlock>
             <TextBox x:Name="ffmpegPathTextBox"
-                     Grid.Row="11"
+                     Grid.Row="10"
                      Grid.Column="1"
                      Margin="4"
                      VerticalAlignment="Center"
                      materialDesign:HintAssist.Hint="Optional but recommended. Path to ffmpeg.exe"/>
-            <StackPanel Grid.Row="11" Grid.Column="2" Orientation="Horizontal">
-                <Button x:Name="ffmpegPathBrowseButton"
-                        Margin="4"
-                        Style="{StaticResource MaterialDesignFlatButton}">
-                    Browse
-                </Button>
-                <Button x:Name="ffmpegPathShowInFolderButton"
-                        Margin="4"
-                        Style="{StaticResource MaterialDesignFlatButton}">
-                    Show in folder
-                </Button>
-                <TextBlock x:Name="ffmpegPathHintTextBlock"
-                           Margin="4"
-                           VerticalAlignment="Center"
-                           Style="{StaticResource MaterialDesignCaptionTextBlock}"
-                           Foreground="{DynamicResource MaterialDesign.Brush.ValidationError}">
-                    ⚠️ Invalid path
-                </TextBlock>
-            </StackPanel>
+            <Button x:Name="ffmpegPathBrowseButton"
+                    Grid.Row="10"
+                    Grid.Column="2"
+                    Margin="4"
+                    Style="{StaticResource MaterialDesignFlatButton}">
+                Browse
+            </Button>
 
-            <TextBlock Grid.Row="12"
+            <TextBlock Grid.Row="11"
                        Grid.Column="0"
                        Margin="8"
                        Style="{StaticResource MaterialDesignHeadline6TextBlock}">
                 Network
             </TextBlock>
 
-            <TextBlock Grid.Row="13"
+            <TextBlock Grid.Row="12"
                        Grid.Column="0"
                        Margin="8"
                        VerticalAlignment="Center"
@@ -266,29 +231,20 @@
                 Proxy
             </TextBlock>
             <TextBox x:Name="proxyTextBox"
-                     Grid.Row="13"
+                     Grid.Row="12"
                      Grid.Column="1"
                      Margin="4"
                      VerticalAlignment="Center"
                      materialDesign:HintAssist.Hint="Optional. Override system proxy settings. Example: socks5://localhost:1080/"/>
-            <TextBlock x:Name="proxyHintTextBlock"
-                       Grid.Row="13"
-                       Grid.Column="2"
-                       Margin="4"
-                       VerticalAlignment="Center"
-                       Style="{StaticResource MaterialDesignCaptionTextBlock}"
-                       Foreground="{DynamicResource MaterialDesign.Brush.ValidationError}">
-                ⚠️ Invalid proxy URL
-            </TextBlock>
 
-            <TextBlock Grid.Row="14"
+            <TextBlock Grid.Row="13"
                        Grid.Column="0"
                        Margin="8"
                        Style="{StaticResource MaterialDesignHeadline6TextBlock}">
                 Logging
             </TextBlock>
 
-            <TextBlock Grid.Row="15"
+            <TextBlock Grid.Row="14"
                        Grid.Column="0"
                        Margin="8"
                        VerticalAlignment="Center"
@@ -296,7 +252,7 @@
                 Max log entries
             </TextBlock>
             <TextBox x:Name="maxLogEntriesTextBox"
-                     Grid.Row="15"
+                     Grid.Row="14"
                      Grid.Column="1"
                      Margin="4"
                      VerticalAlignment="Center"
@@ -304,34 +260,14 @@
                      HorizontalContentAlignment="Right"
                      Width="48"/>
 
-            <TextBlock Grid.Row="16"
-                       Grid.Column="0"
-                       Margin="8"
-                       VerticalAlignment="Center"
-                       Style="{StaticResource MaterialDesignBody2TextBlock}">
-                Log to files
-            </TextBlock>
-            <StackPanel Grid.Row="16" Grid.Column="1" Orientation="Horizontal">
-                <ToggleButton x:Name="logToFilesToggle"
-                              Margin="4"
-                              HorizontalAlignment="Left"
-                              VerticalAlignment="Center"/>
-                <TextBlock x:Name="logToFilesHintTextBlock"
-                           Margin="4"
-                           VerticalAlignment="Center"
-                           Style="{StaticResource MaterialDesignCaptionTextBlock}">
-                    This will take effect on the next run.
-                </TextBlock>
-            </StackPanel>
-
-            <TextBlock Grid.Row="17"
+            <TextBlock Grid.Row="15"
                        Grid.Column="0"
                        Margin="8 32 8 8"
                        Style="{StaticResource MaterialDesignHeadline5TextBlock}">
                 About
             </TextBlock>
 
-            <TextBlock Grid.Row="18"
+            <TextBlock Grid.Row="16"
                        Grid.Column="0"
                        Grid.ColumnSpan="3"
                        Margin="8 4 8 4"
@@ -341,7 +277,7 @@
                 and <Span FontFamily="pack://application:,,,/Resources/RobotoMono/#Roboto Mono">yt-dlp</Span>.
             </TextBlock>
 
-            <Grid Grid.Row="19"
+            <Grid Grid.Row="17"
                   Grid.Column="0"
                   Grid.ColumnSpan="3"
                   Margin="4">
